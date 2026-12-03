@@ -34,7 +34,7 @@ export const fileIConsStatic: FileIcon[] = [
   {
     mime: MIME_TYPES.xls,
     icon: "https://res.cloudinary.com/daoqyyrrh/image/upload/v1733988256/xls_w2jyrs.svg",
-    extension: "xls,",
+    extension: "xls",
   },
   {
     mime: MIME_TYPES.xlsx,
@@ -69,6 +69,15 @@ export const createPreviewUrl = (file: File): string =>
 export const getFileIcon = (file: File): string | undefined =>
   fileIConsStatic.find((item) => item.mime === file.type)?.icon;
 
+// A stored URL carries no MIME type, so match on the extension instead.
+export const getFileIconByExtension = (
+  extension: string,
+): string | undefined => {
+  const ext = extension.toLowerCase();
+  const normalized = ext === "jpeg" ? "jpg" : ext;
+  return fileIConsStatic.find((item) => item.extension === normalized)?.icon;
+};
+
 export const getFileInfo = (file: File) => {
   const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
   const fileName = file.name;
@@ -78,9 +87,16 @@ export const getFileInfo = (file: File) => {
 export const extractFileNameAndExtensionFromUrl = (url: string) => {
   const urlParts = url.split("/");
   const fileNameWithQueryParams = urlParts[urlParts.length - 1].split("?")[0];
-  const fileNameParts = fileNameWithQueryParams.split(".");
-  const fileName = decodeURIComponent(fileNameParts[0]);
-  const extension = fileNameParts.slice(1).join(".");
+  const lastDot = fileNameWithQueryParams.lastIndexOf(".");
+  const hasExtension = lastDot !== -1;
+  const fileName = decodeURIComponent(
+    hasExtension
+      ? fileNameWithQueryParams.slice(0, lastDot)
+      : fileNameWithQueryParams,
+  );
+  const extension = hasExtension
+    ? fileNameWithQueryParams.slice(lastDot + 1)
+    : "";
   return {
     url,
     fileName,

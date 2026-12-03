@@ -6,6 +6,7 @@ import {
   createPreviewUrl,
   extractFileNameAndExtensionFromUrl,
   getFileIcon,
+  getFileIconByExtension,
   getFileInfo,
 } from "./extensions.ts";
 
@@ -91,9 +92,7 @@ const AcceptedFileTypeCard: React.FC<{
                 <Image
                   maw={60}
                   mx="auto"
-                  src={getFileIcon({
-                    type: `image/${urlInfo.extension}`,
-                  } as File)}
+                  src={getFileIconByExtension(urlInfo.extension)}
                   alt="AcceptedFile"
                 />
                 <Text component="div" ta="center" mt="xs" fz="xs" fw={600}>
